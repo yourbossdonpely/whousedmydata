@@ -1,0 +1,343 @@
+/* App.css — WhoUsedMyData app-specific styles (.wumd-*). Glass system in theme.css. */
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--mg-text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── pill header extras ── */
+.wumd-header { gap: 10px; }
+
+.wumd-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  user-select: none;
+}
+
+.wumd-title h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.wumd-title p {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--mg-secondary);
+  white-space: nowrap;
+}
+
+.wumd-tabs { width: 220px; flex-shrink: 0; }
+
+/* ── network ticker strip ── */
+.wumd-ticker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 14px 0;
+}
+
+/* ── main content ── */
+.wumd-main {
+  flex: 1;
+  margin: 12px 14px 14px;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+}
+
+/* ── device table ── */
+.wumd-table-card { padding: 4px 6px; }
+
+.wumd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.wumd-table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--mg-secondary);
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid var(--mg-border-strong);
+}
+
+.wumd-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--mg-border);
+  vertical-align: middle;
+}
+
+.wumd-table tbody tr:last-child td { border-bottom: 0; }
+.wumd-table tbody tr:hover { background: rgb(255 255 255 / 0.35); }
+.wumd-table tr.is-offline { opacity: 0.55; }
+
+.wumd-col-live { text-align: right; }
+
+.wumd-conn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.wumd-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.wumd-dot.on { background: var(--mg-green); box-shadow: 0 0 6px rgb(52 199 89 / 0.8); }
+.wumd-dot.off { background: rgb(0 0 0 / 0.25); }
+
+.wumd-band {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--mg-radius-pill);
+  background: rgb(0 0 0 / 0.07);
+  color: var(--mg-secondary);
+}
+
+.wumd-status { font-size: 12px; color: var(--mg-secondary); }
+
+.wumd-name {
+  display: block;
+  font-weight: 600;
+}
+
+.wumd-ip {
+  display: block;
+  font-size: 11.5px;
+  color: var(--mg-muted);
+  margin-top: 1px;
+}
+
+.wumd-mac {
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 12.5px;
+  background: var(--mg-sunken);
+  border: 1px solid var(--mg-border);
+  border-radius: 7px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.wumd-rates {
+  display: inline-flex;
+  gap: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.wumd-rate { font-weight: 600; }
+.wumd-rate.down { color: #0a7aff; }
+.wumd-rate.up { color: var(--mg-accent-deep); }
+
+.wumd-idle { color: var(--mg-muted); font-size: 12px; }
+
+/* ── traffic cards ── */
+.wumd-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.wumd-device-card { padding: 14px; }
+
+.wumd-device-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wumd-device-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.wumd-device-head .wumd-ip { margin: 2px 0 0; }
+
+.wumd-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--mg-sunken);
+  border: 1px solid var(--mg-border);
+}
+
+.wumd-graph-line {
+  stroke: #0a7aff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.wumd-graph-area { fill: rgb(10 122 255 / 0.14); }
+
+.wumd-device-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--mg-secondary);
+}
+
+.wumd-device-foot strong { color: var(--mg-text); }
+
+/* ── live/mock badge ── */
+.wumd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 5px 11px;
+  border-radius: var(--mg-radius-pill);
+  flex-shrink: 0;
+  user-select: none;
+}
+.wumd-badge.is-live {
+  background: rgb(52 199 89 / 0.16);
+  color: #1a7f37;
+  border: 1px solid rgb(52 199 89 / 0.45);
+}
+.wumd-badge.is-mock {
+  background: rgb(255 149 0 / 0.14);
+  color: #9a6700;
+  border: 1px solid rgb(255 149 0 / 0.45);
+}
+.wumd-badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+.wumd-badge-dot.on { background: var(--mg-green); box-shadow: 0 0 5px rgb(52 199 89 / 0.9); }
+.wumd-badge-dot.off { background: #ff9500; }
+
+/* ── ticker extras ── */
+.wumd-rescan { cursor: pointer; font: inherit; }
+.wumd-rescan:disabled { opacity: 0.6; cursor: default; }
+
+.wumd-error {
+  margin: 10px 14px 0;
+  font-size: 12px;
+  color: #b3261e;
+  background: rgb(179 38 30 / 0.08);
+  border: 1px solid rgb(179 38 30 / 0.3);
+  border-radius: 10px;
+  padding: 7px 11px;
+}
+
+.wumd-empty {
+  margin: 0;
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--mg-secondary);
+}
+
+/* ── small pill buttons ── */
+.wumd-btn {
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wumd-btn:hover { background: rgb(0 0 0 / 0.08); }
+
+/* ── estimated-rate marker ── */
+.wumd-est {
+  color: var(--mg-muted);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* ── traffic rollup rows ── */
+.wumd-rollups {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--mg-border-strong);
+  font-size: 11.5px;
+  color: var(--mg-secondary);
+}
+.wumd-rollups strong { color: var(--mg-text); }
+
+/* ── network details card ── */
+.wumd-net {
+  margin-top: 12px;
+  padding: 14px 16px;
+  font-size: 12.5px;
+  color: var(--mg-secondary);
+}
+.wumd-net h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--mg-text);
+}
+.wumd-net p { margin: 4px 0; }
+.wumd-net strong { color: var(--mg-text); }
+.wumd-ifs {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.wumd-ifs li { margin: 2px 0; }
+.wumd-note {
+  font-size: 11.5px;
+  color: var(--mg-muted);
+  line-height: 1.5;
+}
+.wumd-mock-hint { margin: 12px 2px 0; }
+
+/* ── block-card modal ── */
+.wumd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 20px;
+}
+.wumd-modal {
+  max-width: 440px;
+  width: 100%;
+  padding: 20px 22px;
+}
+.wumd-modal h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.wumd-modal .wumd-ip { margin: 2px 0 0; }
+.wumd-steps {
+  margin: 12px 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--mg-secondary);
+}
+.wumd-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
