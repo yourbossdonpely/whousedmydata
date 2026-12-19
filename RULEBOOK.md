@@ -40,3 +40,20 @@ across the tree.
 - Tag releases as `vX.Y.Z`, matching `app/package.json`,
   `app/src-tauri/Cargo.toml`, and `tauri.conf.json`, when a release
   is requested.
+
+## 5. Commit-grouping gate (mandatory)
+
+- Commit after each coherent group of changes: one feature, one fix,
+  or one docs unit per commit. No mega-commits mixing unrelated work,
+  no per-keystroke micro-commits.
+- Each commit must leave the tree green (repo gates pass) or say
+  plainly in its message what is still red and why.
+
+## 6. Release gate (mandatory)
+
+- Major changes ship a release: bump all three manifests, tag, push,
+  and publish installers for every OS — Windows first, then macOS
+  and Linux together — through the CI release workflow.
+- The app carries in-place upgrades (auto-check, in-app download,
+  restart-to-install), so every release must include valid updater
+  artifacts (`latest.json` + signatures), never a bare tag.
