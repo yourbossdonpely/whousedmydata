@@ -39,7 +39,50 @@ online, what it's doing right now, and what it has consumed over time.
   shows exactly which device to block and how; enforcement stays in the
   official Starlink app.
 
-## How it works (planned)
+## Run
+
+One-command desktop run from `app/`:
+
+```sh
+npm run tauri dev
+```
+
+Repo gates (these decide done, per phase):
+
+| Gate | Command | Where |
+|---|---|---|
+| Backend tests | `cargo test` | `app/src-tauri` |
+| Frontend tests | `npm test` | `app/` |
+| Type check | `npx tsc --noEmit` | `app/` |
+| Frontend build | `npm run build` | `app/` |
+
+Seeded fixtures for tests and renders live in `app/tests/fixtures/`
+(`lan-sample.json`, `hog-case.json`, `empty.json`, `offline.json`).
+Mock rows (`mockStarlink.ts`) mirror the fixture identities but never count
+as evidence.
+
+## Honest limits (measured vs estimated)
+
+- A device row is **measured** only when the backend holds real per-device
+  byte counters for it: the local host via OS interface counters, or a
+  remote device via router gRPC `wifi_get_clients` counters.
+- Otherwise the row shows `~` with `rate_estimated=true` (or nothing at
+  all) — never a fabricated exact number. Nothing is persisted for
+  estimated devices.
+- Whole-link aggregates (dish `getStatus`, UPnP WAN totals) appear as
+  network context only, never attributed to a device.
+- Passive capture on a switched LAN cannot see other devices' unicast
+  traffic, so Npcap observations are lower bounds and never flip a device
+  to measured.
+
+In-app note (rendered by the app; copy owned here):
+
+> `~` means estimated: this device has no live measurement yet, so its rate
+> is a placeholder, not a reading. This PC is measured from its own network
+> counters; other devices are measured only when the router shares
+> per-device counters. Whole-network totals are context, not attribution.
+
+## How it works
 
 1. Discover LAN clients via scans + listeners (no Starlink account needed).
 2. Resolve names through the deep-discovery chain; fall back to vendor + MAC.
@@ -52,13 +95,19 @@ technical plan.
 
 ## Roadmap
 
-- [ ] Phase 0 — Scaffold Tauri 2 + Rust + Vite React TS app (see `app/PLAN.md`)
-- [ ] Phase 1 — LAN discovery: device list with MAC, IP, online status, band
-- [ ] Phase 2 — Deep device-name discovery + nicknames + vendor lookup
-- [ ] Phase 3 — Live up/down rates with arrows + network total
-- [ ] Phase 4 — Weekly/monthly totals, trends, graphs, history store
-- [ ] Phase 5 — Block helper: device identification + Starlink-app guide
-- [ ] Phase 6 — Polish: alerts (new device joins), export, settings
+All phases landed with green gates (`cargo test`: 136 lib + 9 + 9;
+`npm test`: 29; `tsc` + `vite build` clean), inspected screenshots in
+[`docs/screenshots/`](docs/screenshots/), and a live boot on this machine
+(real gateway, real LAN rows in SQLite: 165 devices, 6,172 measured
+samples at last check).
+
+- [x] Phase 0 — Scaffold Tauri 2 + Rust + Vite React TS app (see `app/PLAN.md`) — evidence: `npm run build` + `cargo test` green, `npm run tauri dev` boots to the device table
+- [x] Phase 1 — LAN discovery: device list with MAC, IP, online status, band — evidence: [devices table](docs/screenshots/devices-table.png), `app/tests/fixtures/lan-sample.json`, join/offline pins in `app/src-tauri/tests/proof_offline.rs`
+- [x] Phase 2 — Deep device-name discovery + nicknames + vendor lookup — evidence: naming-chain tests in `app/src-tauri/tests/proof_offline.rs` (mDNS > DHCP > UPnP precedence, Unknown fallback), nickname + settings reopen test in `app/src-tauri/src/db.rs`
+- [x] Phase 3 — Live up/down rates with arrows + network total — evidence: rate-math tests in `app/src-tauri/tests/proof_hog.rs`, `~` badge tests in `app/src/components/DeviceTable.test.tsx`, `rates-tick` emission + `devices-changed` presence episodes in `app/src-tauri/src/commands.rs`
+- [x] Phase 4 — Weekly/monthly totals, trends, graphs, history store — evidence: [traffic graphs](docs/screenshots/traffic-graphs.png), `hog_attributes_exactly_x_to_its_mac` + `measured_sums_reconcile_within_one_percent` in `app/src-tauri/tests/proof_hog.rs`, `get_totals`/`get_history` consumed by the Traffic tab
+- [x] Phase 5 — Block helper: device identification + Starlink-app guide — evidence: [block guide](docs/screenshots/block-helper.png), `onBlock` device-identity test in `app/src/components/DeviceTable.test.tsx`, `block_info_carries_identity_and_usage` in `app/src-tauri/src/commands.rs`
+- [x] Phase 6 — Polish: alerts (new device joins), export, settings — evidence: [alerts](docs/screenshots/alerts-panel.png), [settings](docs/screenshots/settings-panel.png), `app/tests/export-schema.md`, join-alert recording + `list_alerts`, settings round-trip + reopen proof
 
 ## Layout
 

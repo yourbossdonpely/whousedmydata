@@ -18,6 +18,9 @@
   --mg-green: #34c759;
   --mg-red: #ff5f57;
   --mg-amber: #febc2e;
+  --mg-chart-down: #0a7aff;
+  --mg-chart-down-deep: rgb(10 122 255 / 0.55);
+  --mg-chart-up: oklch(0.72 0.16 72);
   --mg-text: #1d1d1f;
   --mg-secondary: #55555c;
   --mg-muted: #6e6e73;

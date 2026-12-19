@@ -1,0 +1,181 @@
+# Bundled OUI vendor snapshot (curated subset of the IEEE OUI registry).
+# Format: OUI (6 uppercase hex digits, no separators), vendor display name.
+# Local-first: this file ships with the app; no live lookup service is used.
+# Snapshot date: 2026-12-19.
+001A2B,Hon Hai Precision Ind. (Foxconn)
+001B63,Apple
+001C62,LG Electronics
+001E10,Huawei
+001F3B,Murata Manufacturing
+001F32,Nintendo
+00037F,Atheros Communications
+000393,Apple
+000A27,Apple
+000A95,Apple
+000B6B,Wistron Neweb
+000C29,VMware
+000E35,Intel
+0010E0,Oracle
+001217,Cisco-Linksys
+0014BF,Cisco-Linksys
+001B0D,Cisco
+001E4A,Sony
+001EEC,ASUSTek
+002241,Hewlett Packard
+00248C,Astec
+003065,Apple
+008048,Hewlett Packard Enterprise
+00A0C6,Qualcomm
+001B77,Dell
+001CC0,Cisco
+0024E9,Samsung Electronics
+001599,LG Electronics
+001BFC,ASUSTek
+0024B2,Netgear
+001F33,Netgear
+0026F2,Netgear
+283410,Espressif
+30AEA4,Espressif
+246F28,Espressif
+240AC4,Espressif
+7C9EBD,Espressif
+A4CF12,Espressif
+B827EB,Raspberry Pi Foundation
+DCA632,Raspberry Pi Trading
+E45F01,Raspberry Pi Trading
+001788,Signify (Philips Hue)
+18B430,Nest Labs
+9439E5,Hon Hai Precision Ind.
+9C8E99,Hon Hai Precision Ind.
+F0D1A9,Apple
+F4F5D8,Google
+546009,Google
+3C5AB4,Google
+94EB2C,Belkin (Wemo)
+EC1A59,Belkin
+B4EED4,Amazon Technologies
+F0D2F1,Amazon Technologies
+44650D,Amazon Technologies
+6837E9,Amazon Technologies
+74C246,Amazon Technologies
+34D270,Amazon Technologies
+A002DC,Amazon Technologies
+FCA667,Amazon Technologies
+687DCD,Sonos
+B8E937,Sonos
+949F3E,Sonos
+140CC5,Hewlett Packard
+A0B3CC,Hewlett Packard
+D07E28,Arista Networks
+4C3275,Apple
+3C0754,Apple
+8C8590,Apple
+A4B197,Apple
+D8A25E,Apple
+C86F1D,Apple
+E025D2,Cisco Meraki
+E0CBBC,Cisco Meraki
+3413E8,Google
+F4BD61,Amazon Technologies
+CCF702,Apple
+BC3BAF,Apple
+98E0D9,Apple
+ACBC33,Apple
+6C3E6D,Apple
+04D3CF,LG Electronics
+C0E422,LG Electronics
+3480B3,Xiaomi Communications
+640980,Xiaomi Communications
+F0B429,Xiaomi Communications
+2C56DC,ASUSTek
+50465D,ASUSTek
+14CC20,TP-Link Technologies
+50C7BF,TP-Link Technologies
+98DAC4,TP-Link Technologies
+B09575,TP-Link Technologies
+245A4C,Ubiquiti
+687251,Ubiquiti
+F492BF,Ubiquiti
+F09FC2,Ubiquiti
+0012FB,Samsung Electronics
+0015B9,Samsung Electronics
+001DF6,Samsung Electronics
+A0C5F1,Samsung Electro-Mechanics
+E81132,Samsung Electronics
+E8B4AE,Samsung Electronics
+001A11,Google
+000F66,Cisco-Linksys
+0018F8,Cisco-Linksys
+7CCBB8,Hewlett Packard
+9059AF,Texas Instruments
+00124B,Texas Instruments
+D0BFC0,Microchip Technology
+D8A01D,Espressif
+080027,Cadmus Computer Systems (VirtualBox)
+525400,QEMU Virtual NIC
+000569,VMware
+005056,VMware
+001DD8,Microsoft
+281878,Microsoft
+7C1E52,Microsoft
+C87CAD,Elitegroup Computer Systems
+00065B,Dell
+000874,Dell
+B82A72,Dell
+F48E38,Dell
+D09466,Dell
+F01FAF,Dell
+000BDB,Dell
+9CB6D0,Roku
+B81332,Roku
+D8A48E,Roku
+CC6DE8,Roku
+08ECCB,Wistron
+A4133B,Pace
+FC4AE9,ARRIS Group
+E24C2E,Zhejiang Dahua Technology
+3CEF8C,Zhejiang Uniview Technologies
+C0C9E3,Chicony Electronics
+001E4F,Dell
+E0DB55,Dell
+102F6B,ASUSTek
+4CEDFB,ASUSTek
+D46A6A,Hon Hai Precision Ind.
+8C99E6,Actiontec Electronics
+0475F5,Shenzhen Fortune Ship Technology
+D85DFB,LG Electronics
+E8BDD1,LG Innotek
+BCF5AC,Huawei
+4846FB,Huawei
+E4A8B6,Huawei
+0022A4,Huawei
+8853D4,Samsung Electronics
+E0383F,Samsung Electro-Mechanics
+743E2B,Sony
+B0B98A,Sony
+00D39C,Sony Interactive Entertainment
+FC0FE6,Sony Interactive Entertainment
+7CBB8A,Nintendo
+98B8E3,Nintendo
+2C10C1,Nintendo
+049FCA,Nintendo
+A4C138,Xiaomi Communications
+50EC50,Lenovo Mobile
+008346,Super Micro Computer
+001C42,Parallels
+7C7A91,Super Micro Computer
+001D0F,TP-Link Technologies
+C46E1F,TP-Link Technologies
+D46E0E,TP-Link Technologies
+60A4B7,Tenda Technology
+C83A35,Tenda Technology
+B8C6AA,D-Link International
+C4A81D,D-Link International
+1CBDB9,D-Link International
+0080C8,D-Link Systems
+001195,D-Link
+E8DE27,TP-Link Technologies
+A2BB6B,Cisco
+001AA1,ARRIS Group
+203D66,ARRIS Group
+B4FBE3,Proteus

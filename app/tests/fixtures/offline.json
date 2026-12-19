@@ -1,0 +1,8 @@
+{
+  "_note": "Offline-capture control (ask 9): no capture source is available (Npcap missing, no permission, or no interface). The run must exit clean with no rows, and the UI must render the empty state, never stale rows.",
+  "mode": "offline",
+  "capture_available": false,
+  "reason": "No capture source available (Npcap not installed or no permission)",
+  "devices": [],
+  "expected_message": "No devices seen yet"
+}

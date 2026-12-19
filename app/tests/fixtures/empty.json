@@ -1,0 +1,7 @@
+{
+  "_note": "Empty-capture control (ask 9): the scan ran and saw nothing. UI must render the empty state with a clear message, never stale rows.",
+  "mode": "empty",
+  "frames_observed": 0,
+  "devices": [],
+  "expected_message": "No devices seen yet"
+}

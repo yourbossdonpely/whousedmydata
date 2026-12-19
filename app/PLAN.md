@@ -10,16 +10,17 @@ frontend (device table, live rates, totals, trends, graphs).
 - Frontend: Vite + React + TypeScript (Tailwind/shadcn-style components TBD).
 - Storage: local-first SQLite via Rust (per-device aggregates, nicknames,
   history). No account, no cloud.
-- Tests: `cargo test` for Rust; `vitest`/`tsc` for the frontend.
+- Tests: `cargo test` for Rust (inline `#[cfg(test)]` + `src-tauri/tests/`
+  proof tests); `npm test` (`vitest run`) + `tsc` for the frontend.
 
 ## Planned layout
 
 ```text
 app/
-  PLAN.md              # this file (shrink once code lands)
-  package.json         # Vite React TS frontend
+  PLAN.md              # this file
+  package.json         # Vite React TS frontend (`test` = vitest run)
   vite.config.ts
-  tsconfig.json
+  vitest.config.ts     # jsdom + src/**/*.test.{ts,tsx}
   src/                 # React TS UI
     App.tsx
     components/
@@ -29,32 +30,49 @@ app/
       UsageGraphs.tsx  # sparklines, history charts, top talkers
       BlockHelper.tsx  # identify device + Starlink-app block guide
     hooks/             # Tauri invoke bindings, polling, stores
-    lib/               # formatting (bytes, rates), types
+    lib/               # tauri.ts bridge, format.ts, mockStarlink.ts (mirrors fixtures)
   src-tauri/           # Rust backend
-    Cargo.toml
-    tauri.conf.json
     src/
-      main.rs
-      commands.rs      # Tauri commands: list_devices, rename, totals, history
-      discovery.rs     # ARP/NDP scans, DHCP leases, mDNS/SSDP listeners
-      naming.rs        # deep name chain: DHCP, mDNS, NetBIOS, UPnP, OUI, nicknames
-      monitor.rs       # byte-counter sampling, live rate computation
-      store.rs         # SQLite: devices, aggregates, nicknames (only SQL here)
-      oui.rs           # MAC vendor lookup data/helpers
+      commands.rs      # Tauri commands (sole registration in lib.rs)
+      devices.rs       # device model (MAC identity)
+      db.rs            # SQLite store (only SQL here)
+      rates.rs         # live rate sampler + persist gate
+      capture.rs       # Npcap capture status/sample
+      grpc.rs / proto.rs / hpack.rs / starlink.rs  # router/dish polling
+      net/             # arp, ndp, wifi, upnp, hostnames, mod
+    tests/
+      proof_hog.rs     # ask 8: planted hog + reconciliation + rate math
+      proof_offline.rs # ask 9: empty/offline + naming chain
   tests/
-    e2e/               # Tauri driver smoke tests (later phases)
+    fixtures/          # lan-sample, hog-case, empty, offline (JSON)
+    export-schema.md   # `export_usage` CSV contract
 ```
 
 ## Backend responsibilities (Rust)
 
-- `discovery`: enumerate LAN clients; report MAC, IP, online/offline,
-  last-seen, connection band (2.4/5/6 GHz) where detectable.
-- `naming`: resolve display names through the chain
+- `net` (arp/ndp/wifi/upnp/hostnames): enumerate LAN clients; report
+  MAC, IP, online/offline, last-seen, connection band where detectable.
+- `net/hostnames` + `oui`: resolve display names through the chain
   nickname → DHCP → mDNS → NetBIOS → UPnP → OUI vendor → "Unknown-<MAC>".
-- `monitor`: poll per-device byte counters; emit live up/down rates
-  (events to the frontend) and roll samples into hourly/daily aggregates.
-- `store`: persist devices, nicknames, aggregates; serve weekly/monthly
+- `rates` + `starlink`/`capture`: poll per-device byte counters; emit live
+  up/down rates (`rates-tick`) and roll measured samples into aggregates.
+- `db`: persist devices, nicknames, aggregates; serve weekly/monthly
   totals, trends, and history series. All SQL lives here.
+
+## Measured vs estimated rates (shipped)
+
+- Local host: MEASURED (OS interface byte counters).
+- Remote device: MEASURED only when the router serves valid per-device byte
+  counters over gRPC `wifi_get_clients` (Starlink router :9200, read-only).
+  Otherwise `rate_estimated=true` with a `~` marker, and nothing is
+  persisted for that device.
+- Dish `getStatus` (192.168.100.1:9200) and UPnP IGD WAN totals are whole-link
+  aggregates: shown as context, never attributed to a device.
+- Npcap capture (`capture_status` / `capture_sample`) reports real observed
+  per-MAC bytes, but passive capture on a switched LAN cannot see other
+  devices' unicast, so it never flips `estimated` to false.
+- Diagnostics: `router_probe` (dish + router + HTTP + UPnP evidence),
+  `router_probe_note` (fast live reachability line).
 
 ## Frontend responsibilities (React TS)
 
@@ -67,8 +85,11 @@ app/
 
 ## Tauri bridge (planned commands/events)
 
-- Commands: `list_devices`, `get_device`, `set_nickname`, `get_totals`,
-  `get_history`, `get_block_info`.
+- Commands: `list_devices`, `rescan_devices`, `get_device`,
+  `set_nickname`, `get_totals`, `get_history`, `get_block_info`,
+  `export_usage`, `get_settings`, `set_settings`, `list_alerts`
+  (plus `list_interfaces`, `get_gateway`, `device_rollups`, `block_card`,
+  `router_probe_note`, `router_probe`, `capture_status`, `capture_sample`).
 - Events: `devices-changed`, `rates-tick` (live up/down sample).
 
 ## Conventions

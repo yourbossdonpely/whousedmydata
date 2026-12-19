@@ -7,10 +7,10 @@
 //!   OS via `sysinfo` (`GetIfTable2` on Windows, `getifaddrs`-style APIs
 //!   elsewhere). `default-net` 0.22 exposes link speeds but no byte counters,
 //!   which is why a second source is needed.
-//! - Every other LAN device is ESTIMATED. Per-device counters for remote
-//!   hosts do not exist on this machine until router polling lands, so remote
-//!   devices report 0 bps with `estimated = true`. Estimated values are never
-//!   presented as measured and are never persisted.
+//! - Remote LAN devices are MEASURED only when the router serves valid
+//!   per-device byte counters ([`crate::starlink::poll_remote_counters`]).
+//!   Otherwise they report 0 bps with `estimated = true`. Estimated values
+//!   are never presented as measured and are never persisted.
 //! - Degradation is honest too: when local counters cannot be read, or cannot
 //!   be matched to the default interface, the local entry also degrades to
 //!   `estimated = true` with 0 bps instead of guessing.
@@ -24,7 +24,7 @@ use std::time::{Duration, Instant};
 pub const SAMPLE_INTERVAL: Duration = Duration::from_secs(1);
 
 /// Cumulative byte counters for one interface (or a host aggregate).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct InterfaceCounters {
     pub rx_bytes: u64,
     pub tx_bytes: u64,
@@ -104,6 +104,8 @@ pub struct RateSampler {
     last_exact_at: Option<Instant>,
     last_key: Option<String>,
     last_counters: Option<InterfaceCounters>,
+    /// Per-device router-counter baselines: mac -> (counters, sampled_at).
+    remote_last: HashMap<String, (InterfaceCounters, Instant)>,
     last_seen: HashMap<String, i64>,
     cached: Vec<DeviceRate>,
 }
@@ -129,6 +131,18 @@ impl RateSampler {
         self.tick_with(now, now_unix, macs, read_local_sample())
     }
 
+    /// Production tick with router-polled remote counters (empty when the
+    /// router serves none; those devices stay estimated).
+    pub fn tick_remote(
+        &mut self,
+        now: Instant,
+        now_unix: i64,
+        macs: &[String],
+        remote: &HashMap<String, InterfaceCounters>,
+    ) -> Vec<DeviceRate> {
+        self.tick_with_remote(now, now_unix, macs, read_local_sample(), remote)
+    }
+
     /// Tick with an injected local reading (tests / future counter sources).
     pub fn tick_with(
         &mut self,
@@ -136,6 +150,18 @@ impl RateSampler {
         now_unix: i64,
         macs: &[String],
         local: LocalSample,
+    ) -> Vec<DeviceRate> {
+        self.tick_with_remote(now, now_unix, macs, local, &HashMap::new())
+    }
+
+    /// Tick with injected local + remote readings.
+    pub fn tick_with_remote(
+        &mut self,
+        now: Instant,
+        now_unix: i64,
+        macs: &[String],
+        local: LocalSample,
+        remote: &HashMap<String, InterfaceCounters>,
     ) -> Vec<DeviceRate> {
         for mac in macs {
             self.last_seen.insert(mac.clone(), now_unix);
@@ -151,7 +177,7 @@ impl RateSampler {
         let elapsed = self
             .last_exact_at
             .and_then(|exact| now.checked_duration_since(exact));
-        let rates = self.compute(macs, now_unix, &local, elapsed);
+        let rates = self.compute(macs, now_unix, &local, elapsed, now, remote);
         self.last_tick_at = Some(now);
         if let (Some(mac), Some(counters)) = (local.mac.as_ref(), local.counters) {
             if local.exact {
@@ -194,11 +220,13 @@ impl RateSampler {
     }
 
     fn compute(
-        &self,
+        &mut self,
         macs: &[String],
         now_unix: i64,
         local: &LocalSample,
         elapsed: Option<Duration>,
+        now: Instant,
+        remote: &HashMap<String, InterfaceCounters>,
     ) -> Vec<DeviceRate> {
         let mut rates = Vec::with_capacity(macs.len() + 1);
         let local_mac = local.mac.clone().unwrap_or_default();
@@ -241,15 +269,122 @@ impl RateSampler {
             }
         }
 
-        // Remote LAN devices: estimated zeros until router polling lands.
+        // Remote LAN devices: measured from router counters when served,
+        // else honest estimated zeros.
         for mac in macs {
             if rates.iter().any(|r| &r.mac == mac) {
                 continue;
             }
-            rates.push(DeviceRate::estimated_zero(mac, now_unix));
+            let baseline = self.remote_last.get(mac).copied();
+            match (remote.get(mac).copied(), baseline) {
+                (Some(cur), Some((prev, at))) => {
+                    let window = now.checked_duration_since(at).unwrap_or(Duration::ZERO);
+                    rates.push(DeviceRate {
+                        mac: mac.clone(),
+                        down_bps: bps_between(prev.rx_bytes, cur.rx_bytes, window),
+                        up_bps: bps_between(prev.tx_bytes, cur.tx_bytes, window),
+                        down_bytes: cur.rx_bytes.saturating_sub(prev.rx_bytes),
+                        up_bytes: cur.tx_bytes.saturating_sub(prev.tx_bytes),
+                        estimated: false,
+                        ts_unix: now_unix,
+                    });
+                    self.remote_last.insert(mac.clone(), (cur, now));
+                }
+                (Some(cur), None) => {
+                    // First sighting: baseline only, measured zero.
+                    rates.push(DeviceRate {
+                        mac: mac.clone(),
+                        down_bps: 0,
+                        up_bps: 0,
+                        down_bytes: 0,
+                        up_bytes: 0,
+                        estimated: false,
+                        ts_unix: now_unix,
+                    });
+                    self.remote_last.insert(mac.clone(), (cur, now));
+                }
+                _ => {
+                    // No counters this tick: estimated zero. The old baseline
+                    // (if any) is kept so the next served tick spans the gap
+                    // instead of spiking.
+                    rates.push(DeviceRate::estimated_zero(mac, now_unix));
+                }
+            }
         }
         rates
     }
+}
+
+/// Tauri event names produced by the live-rate pipeline. The frontend
+/// subscribes to both and keeps its poll loop as fallback.
+pub const RATES_TICK_EVENT: &str = "rates-tick";
+pub const DEVICES_CHANGED_EVENT: &str = "devices-changed";
+
+/// One `rates-tick` payload: the sampler's per-device rows plus network
+/// totals. Totals sum the rows (estimated rows are always 0 bps, so they
+/// contribute nothing); `estimated_count` tells the UI how many rows show
+/// `~` instead of a measurement.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RatesTickPayload {
+    pub rates: Vec<DeviceRate>,
+    pub total_down_bps: u64,
+    pub total_up_bps: u64,
+    pub estimated_count: usize,
+    pub ts_unix: i64,
+}
+
+/// Build the `rates-tick` payload for one sampler tick.
+pub fn rates_tick_payload(rates: &[DeviceRate], ts_unix: i64) -> RatesTickPayload {
+    RatesTickPayload {
+        rates: rates.to_vec(),
+        total_down_bps: rates.iter().map(|r| r.down_bps).sum(),
+        total_up_bps: rates.iter().map(|r| r.up_bps).sum(),
+        estimated_count: rates.iter().filter(|r| r.estimated).count(),
+        ts_unix,
+    }
+}
+
+/// One `devices-changed` payload: MAC-keyed join/leave transitions from a
+/// discovery scan (see [`crate::net::arp::PresenceTracker`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DevicesChangedPayload {
+    pub joined: Vec<String>,
+    pub left: Vec<String>,
+    pub ts_unix: i64,
+}
+
+/// Build the `devices-changed` payload. Callers skip the emit when both
+/// lists are empty (no transition, no event).
+pub fn devices_changed_payload(
+    joined: &[String],
+    left: &[String],
+    ts_unix: i64,
+) -> DevicesChangedPayload {
+    DevicesChangedPayload {
+        joined: joined.to_vec(),
+        left: left.to_vec(),
+        ts_unix,
+    }
+}
+
+/// Emit `rates-tick` to all windows. The emission site lives here (rates
+/// slice); the background ticker calling it is wired by the store slice.
+pub fn emit_rates_tick(
+    app: &tauri::AppHandle,
+    payload: &RatesTickPayload,
+) -> Result<(), String> {
+    use tauri::Emitter;
+    app.emit(RATES_TICK_EVENT, payload).map_err(|e| e.to_string())
+}
+
+/// Emit `devices-changed` to all windows.
+pub fn emit_devices_changed(
+    app: &tauri::AppHandle,
+    payload: &DevicesChangedPayload,
+) -> Result<(), String> {
+    use tauri::Emitter;
+    app.emit(DEVICES_CHANGED_EVENT, payload)
+        .map_err(|e| e.to_string())
 }
 
 /// Persist measured samples to the store. Estimated entries are never
@@ -581,6 +716,199 @@ mod tests {
         assert_eq!(totals.sample_count, 1);
         // Estimated remote samples leave no rows.
         assert_eq!(db.totals_since("r", 0).unwrap().sample_count, 0);
+    }
+
+    fn remote_map(entries: &[(&str, u64, u64)]) -> HashMap<String, InterfaceCounters> {
+        entries
+            .iter()
+            .map(|(mac, rx, tx)| {
+                (
+                    mac.to_string(),
+                    InterfaceCounters {
+                        rx_bytes: *rx,
+                        tx_bytes: *tx,
+                    },
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn remote_counters_measure_across_ticks() {
+        let mut sampler = RateSampler::new();
+        let t0 = Instant::now();
+        let macs = vec!["r1".to_string()];
+        // First sighting: baseline only, measured zero.
+        let first = sampler.tick_with_remote(
+            t0,
+            1000,
+            &macs,
+            LocalSample::missing(),
+            &remote_map(&[("r1", 1_000_000, 500_000)]),
+        );
+        assert_eq!(first.len(), 1);
+        assert!(!first[0].estimated);
+        assert_eq!(first[0].down_bps, 0);
+        // Second tick 2 s later: measured rates.
+        let second = sampler.tick_with_remote(
+            t0 + Duration::from_secs(2),
+            1002,
+            &macs,
+            LocalSample::missing(),
+            &remote_map(&[("r1", 1_250_000, 625_000)]),
+        );
+        let r = &second[0];
+        assert!(!r.estimated);
+        assert_eq!(r.down_bps, 1_000_000); // 250_000 B * 8 / 2 s
+        assert_eq!(r.up_bps, 500_000);
+        assert_eq!(r.down_bytes, 250_000);
+        assert_eq!(r.up_bytes, 125_000);
+    }
+
+    #[test]
+    fn remote_reset_rebases() {
+        let mut sampler = RateSampler::new();
+        let t0 = Instant::now();
+        let macs = vec!["r1".to_string()];
+        sampler.tick_with_remote(
+            t0,
+            1000,
+            &macs,
+            LocalSample::missing(),
+            &remote_map(&[("r1", 10_000, 0)]),
+        );
+        let reset = sampler.tick_with_remote(
+            t0 + Duration::from_secs(1),
+            1001,
+            &macs,
+            LocalSample::missing(),
+            &remote_map(&[("r1", 50, 0)]),
+        );
+        assert_eq!(reset[0].down_bps, 0);
+        assert!(!reset[0].estimated);
+    }
+
+    #[test]
+    fn remote_gap_extends_window() {
+        let mut sampler = RateSampler::new();
+        let t0 = Instant::now();
+        let macs = vec!["r1".to_string()];
+        sampler.tick_with_remote(
+            t0,
+            1000,
+            &macs,
+            LocalSample::missing(),
+            &remote_map(&[("r1", 0, 0)]),
+        );
+        // Unserved tick 4 s later: estimated, baseline kept.
+        let gap = sampler.tick_with_remote(
+            t0 + Duration::from_secs(4),
+            1004,
+            &macs,
+            LocalSample::missing(),
+            &HashMap::new(),
+        );
+        assert!(gap[0].estimated);
+        // Served again at 5 s: window spans the gap.
+        let next = sampler.tick_with_remote(
+            t0 + Duration::from_secs(5),
+            1005,
+            &macs,
+            LocalSample::missing(),
+            &remote_map(&[("r1", 625_000, 0)]),
+        );
+        assert!(!next[0].estimated);
+        assert_eq!(next[0].down_bps, 1_000_000); // 625_000 B * 8 / 5 s
+    }
+
+    #[test]
+    fn remote_and_local_coexist() {
+        let mut sampler = RateSampler::new();
+        let t0 = Instant::now();
+        sampler.tick_with_remote(
+            t0,
+            1000,
+            &["r1".to_string()],
+            exact("local", 0, 0),
+            &remote_map(&[("r1", 0, 0)]),
+        );
+        let rates = sampler.tick_with_remote(
+            t0 + Duration::from_secs(1),
+            1001,
+            &["r1".to_string()],
+            exact("local", 125_000, 0),
+            &remote_map(&[("r1", 250_000, 0)]),
+        );
+        let local = rates.iter().find(|r| r.mac == "local").unwrap();
+        let remote = rates.iter().find(|r| r.mac == "r1").unwrap();
+        assert!(!local.estimated);
+        assert!(!remote.estimated);
+        assert_eq!(local.down_bps, 1_000_000);
+        assert_eq!(remote.down_bps, 2_000_000);
+    }
+
+    #[test]
+    fn rates_dt_zero_gate_yields_zero() {
+        // Empty windows (dt == 0) yield 0 bps, never a divide-by-zero spike.
+        assert_eq!(bps_between(0, u64::MAX, Duration::ZERO), 0);
+        assert_eq!(bps_between(0, 8000, Duration::from_nanos(999_999)), 0);
+        // Sub-second windows still scale: 1000 B in 0.5 s = 16_000 bps.
+        assert_eq!(bps_between(0, 1000, Duration::from_millis(500)), 16_000);
+    }
+
+    #[test]
+    fn emit_event_names_match_contract() {
+        assert_eq!(RATES_TICK_EVENT, "rates-tick");
+        assert_eq!(DEVICES_CHANGED_EVENT, "devices-changed");
+    }
+
+    #[test]
+    fn emit_rates_tick_payload_sums_rows() {
+        let rates = vec![
+            DeviceRate {
+                mac: "m".to_string(),
+                down_bps: 1_000_000,
+                up_bps: 500_000,
+                down_bytes: 125_000,
+                up_bytes: 62_500,
+                estimated: false,
+                ts_unix: 100,
+            },
+            DeviceRate::estimated_zero("r", 100),
+        ];
+        let payload = rates_tick_payload(&rates, 100);
+        // Estimated rows contribute nothing to the totals.
+        assert_eq!(payload.total_down_bps, 1_000_000);
+        assert_eq!(payload.total_up_bps, 500_000);
+        assert_eq!(payload.estimated_count, 1);
+        assert_eq!(payload.ts_unix, 100);
+        assert_eq!(payload.rates.len(), 2);
+    }
+
+    #[test]
+    fn emit_rates_tick_payload_serializes_for_frontend() {
+        let payload = rates_tick_payload(&[DeviceRate::estimated_zero("r", 7)], 7);
+        let json = serde_json::to_string(&payload).unwrap();
+        assert!(json.contains("\"total_down_bps\":0"));
+        assert!(json.contains("\"estimated_count\":1"));
+        let back: RatesTickPayload = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, payload);
+    }
+
+    #[test]
+    fn emit_devices_changed_payload_shape() {
+        let payload = devices_changed_payload(
+            &["aa:bb:cc:00:00:02".to_string()],
+            &["aa:bb:cc:00:00:01".to_string()],
+            1060,
+        );
+        assert_eq!(payload.joined.len(), 1);
+        assert_eq!(payload.left.len(), 1);
+        assert_eq!(payload.ts_unix, 1060);
+        let json = serde_json::to_string(&payload).unwrap();
+        assert!(json.contains("devices") || json.contains("joined"));
+        let back: DevicesChangedPayload = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, payload);
     }
 
     #[test]

@@ -6,6 +6,9 @@
 
 pub mod arp;
 pub mod hostnames;
+pub mod ndp;
+pub mod upnp;
+pub mod wifi;
 
 use serde::{Deserialize, Serialize};
 
