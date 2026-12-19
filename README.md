@@ -1,7 +1,17 @@
-# WhoUsedMyData
-
-A Starlink LAN monitor: see every device on your Starlink network, how much
-data each one uses, and which device is hogging your bandwidth — live.
+<div align="center">
+  <img src="app/app-icon.png" width="160" alt="WhoUsedMyData logo: a white monitor slab with a graphite clock dial and blue second hand">
+  <h1>WhoUsedMyData</h1>
+  <p><strong>See every device on your Starlink LAN, live — and know exactly who used your data.</strong></p>
+  <p>
+    <a href="https://github.com/yourbossdonpely/whousedmydata/releases"><img src="https://img.shields.io/github/v/tag/yourbossdonpely/whousedmydata?label=version&sort=semver" alt="Latest release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License: GPL-3.0-or-later"></a>
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Windows, macOS, Linux">
+    <img src="https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=white" alt="Tauri 2">
+    <img src="https://img.shields.io/badge/Rust-edition%202024-orange?logo=rust" alt="Rust backend">
+    <img src="https://img.shields.io/badge/frontend-React%2019%20%2B%20TS-61DAFB?logo=react" alt="React 19 + TypeScript frontend">
+    <img src="https://img.shields.io/badge/build-Vite-646CFF?logo=vite&logoColor=white" alt="Vite build">
+  </p>
+</div>
 
 ## Vision
 
@@ -38,6 +48,29 @@ online, what it's doing right now, and what it has consumed over time.
   history), then block it in the Starlink app with guided steps. The helper
   shows exactly which device to block and how; enforcement stays in the
   official Starlink app.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/devices-table.png" width="700" alt="Device table: every LAN device with band, status, live rates, and block buttons"><br>
+  <em>Every device on the LAN — band, status, live up/down rates, one-click block helper.</em>
+</p>
+<p align="center">
+  <img src="docs/screenshots/traffic-graphs.png" width="700" alt="Traffic tab: totals, history charts, top talkers, per-device cards"><br>
+  <em>Traffic tab — network totals, history charts, top talkers, per-device sparklines.</em>
+</p>
+<p align="center">
+  <img src="docs/screenshots/block-helper.png" width="700" alt="Block helper modal with device identity card and Starlink-app steps"><br>
+  <em>Block helper — device identity card plus step-by-step Starlink-app guidance.</em>
+</p>
+<p align="center">
+  <img src="docs/screenshots/alerts-panel.png" width="700" alt="Alerts panel for device joins, offline, and threshold events"><br>
+  <em>Alerts — new-device joins, offline and threshold events.</em>
+</p>
+<p align="center">
+  <img src="docs/screenshots/settings-panel.png" width="700" alt="Settings panel with refresh interval, alerts toggle, threshold, and CSV export"><br>
+  <em>Settings — refresh interval, alerts, usage thresholds, one-click CSV export.</em>
+</p>
 
 ## Run
 

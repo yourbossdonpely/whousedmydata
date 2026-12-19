@@ -29,3 +29,14 @@ across the tree.
 - Match existing code style and reuse established helpers.
 - Verify with the repo's own tests/builds before reporting done.
 - Update docs (`README.md`, `app/PLAN.md`) when behavior or schema changes.
+
+## 4. Always-commit gate (mandatory)
+
+- Commit finished work locally without asking. A completed task, fix,
+  feature, or docs update ends in a commit on the current branch — never
+  leave work uncommitted waiting for instructions.
+- Pushes and releases still need explicit human approval per release
+  ("do the release" authorizes that release only).
+- Tag releases as `vX.Y.Z`, matching `app/package.json`,
+  `app/src-tauri/Cargo.toml`, and `tauri.conf.json`, when a release
+  is requested.
