@@ -1,0 +1,88 @@
+{
+  "_note": "Synthetic/anonymized 8-device LAN for seeded tests and UI renders. MACs and IPs are fixture identifiers, not real hosts. Tests must copy before mutation. Mock rows in mockStarlink.ts mirror these identities but never count as evidence.",
+  "lan": "192.168.1.0/24",
+  "gateway": "192.168.1.1",
+  "devices": [
+    {
+      "mac": "a4:5e:60:c1:09:f2",
+      "ip": "192.168.1.21",
+      "name": "Living-Room TV",
+      "hostname_source": "mdns",
+      "vendor_hint": null,
+      "band": "5ghz",
+      "online": true,
+      "last_seen_offset_s": 3
+    },
+    {
+      "mac": "f0:18:98:3b:77:aa",
+      "ip": "192.168.1.34",
+      "name": "Don's MacBook",
+      "hostname_source": "dhcp",
+      "vendor_hint": null,
+      "band": "5ghz",
+      "online": true,
+      "last_seen_offset_s": 1
+    },
+    {
+      "mac": "8c:16:45:d2:11:0b",
+      "ip": "192.168.1.12",
+      "name": "Office PC",
+      "hostname_source": "mdns",
+      "vendor_hint": null,
+      "band": "ethernet",
+      "online": true,
+      "last_seen_offset_s": 5
+    },
+    {
+      "mac": "44:65:0d:9e:52:c7",
+      "ip": "192.168.1.45",
+      "name": "Kitchen Echo",
+      "hostname_source": "upnp",
+      "vendor_hint": null,
+      "band": "2.4ghz",
+      "online": true,
+      "last_seen_offset_s": 9
+    },
+    {
+      "mac": "7c:2f:80:44:bd:19",
+      "ip": "192.168.1.52",
+      "name": "Kid's iPad",
+      "hostname_source": "mdns",
+      "vendor_hint": null,
+      "band": "5ghz",
+      "online": true,
+      "last_seen_offset_s": 2
+    },
+    {
+      "mac": "b8:27:eb:6f:03:5d",
+      "ip": "192.168.1.61",
+      "name": "Garage Camera",
+      "hostname_source": "unknown",
+      "vendor_hint": "Raspberry Pi",
+      "band": "2.4ghz",
+      "online": true,
+      "last_seen_offset_s": 12,
+      "note": "Named by OUI vendor only (b8:27:eb): the known-vendor pin for ask 3."
+    },
+    {
+      "mac": "3e:22:fb:10:98:74",
+      "ip": "192.168.1.70",
+      "name": "Guest Phone",
+      "hostname_source": "dhcp",
+      "vendor_hint": null,
+      "band": "2.4ghz",
+      "online": false,
+      "last_seen_offset_s": 3700
+    },
+    {
+      "mac": "00:1a:2b:3c:4d:5e",
+      "ip": "192.168.1.81",
+      "name": "Old Laptop",
+      "hostname_source": "unknown",
+      "vendor_hint": null,
+      "band": "5ghz",
+      "online": false,
+      "last_seen_offset_s": 90000
+    }
+  ]
+}

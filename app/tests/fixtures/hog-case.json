@@ -1,0 +1,61 @@
+{
+  "_note": "Planted-hog proof case (ask 8). The hog downloads exactly hog_down_bytes in window_minutes. Counter pairs are cumulative router gRPC readings (rx_start/rx_end); the estimated device has no counters. IPs are display-only: the hog changes IP mid-window and attribution must stay MAC-keyed. Measured down bytes sum to 4830000000; whole-link context carries ~0.4% overhead so reconciliation must land within 1%.",
+  "window_minutes": 30,
+  "hog_mac": "f0:18:98:3b:77:aa",
+  "hog_down_bytes": 4500000000,
+  "devices": [
+    {
+      "mac": "f0:18:98:3b:77:aa",
+      "name": "Don's MacBook",
+      "ip_before": "192.168.1.34",
+      "ip_after": "192.168.1.63",
+      "rx_start": 12000000,
+      "rx_end": 4512000000,
+      "tx_start": 5000000,
+      "tx_end": 305000000
+    },
+    {
+      "mac": "a4:5e:60:c1:09:f2",
+      "name": "Living-Room TV",
+      "ip_before": "192.168.1.21",
+      "ip_after": "192.168.1.21",
+      "rx_start": 800000000,
+      "rx_end": 1040000000,
+      "tx_start": 100000000,
+      "tx_end": 160000000
+    },
+    {
+      "mac": "8c:16:45:d2:11:0b",
+      "name": "Office PC",
+      "ip_before": "192.168.1.12",
+      "ip_after": "192.168.1.12",
+      "rx_start": 500000000,
+      "rx_end": 580000000,
+      "tx_start": 200000000,
+      "tx_end": 225000000
+    },
+    {
+      "mac": "b8:27:eb:6f:03:5d",
+      "name": "Garage Camera",
+      "ip_before": "192.168.1.61",
+      "ip_after": "192.168.1.61",
+      "rx_start": 300000000,
+      "rx_end": 310000000,
+      "tx_start": 1000000000,
+      "tx_end": 1150000000
+    },
+    {
+      "mac": "44:65:0d:9e:52:c7",
+      "name": "Kitchen Echo",
+      "ip_before": "192.168.1.45",
+      "ip_after": "192.168.1.45",
+      "estimated": true,
+      "note": "Router serves no counters: honest estimated zero, never persisted."
+    }
+  ],
+  "whole_link": {
+    "_note": "Dish getStatus + UPnP WAN context for the same window. Network context only: never attributed to a device.",
+    "down_bytes": 4849320000,
+    "up_bytes": 537140000
+  }
+}
