@@ -29,7 +29,7 @@
     "updater": {
       "active": true,
       "endpoints": ["https://github.com/yourbossdonpely/whousedmydata/releases/latest/download/latest.json"],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJENzI4MTQzMUI5NzdFOEYKUldTUGZwY2JRNEZ5TFI2ajV4UG9yNFIwclhYMEFiRmR3aHJTWWlLMUlWaWJ0VE9OcElVQVVRVUYK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFBMzY5NjY4OTZBQTA3MUYKUldRZkI2cVdhSlkyR2w1RkVpV3dBZWoyVmJMUHZMNGNtUnBvNEdXTWM1d2pFNEd3YjJMaEdOZUIK",
       "windows": {
         "installMode": "passive"
       }
