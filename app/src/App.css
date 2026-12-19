@@ -553,6 +553,41 @@ body {
 }
 .wumd-alert-body strong { color: var(--mg-text); }
 .wumd-alert-time { font-size: 11px; color: var(--mg-muted); }
+/* ── in-app updates card (composed under Settings) ── */
+.wumd-settings + .wumd-panel { margin-top: 12px; }
+.wumd-update-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.wumd-update-notes {
+  white-space: pre-wrap;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.wumd-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--mg-sunken);
+  border: 1px solid var(--mg-border-strong);
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+.wumd-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--mg-accent-deep);
+  transition: width 0.2s ease;
+}
+.wumd-progress-bar.is-indeterminate {
+  width: 40%;
+  animation: wumd-progress-slide 1.2s ease-in-out infinite alternate;
+}
+@keyframes wumd-progress-slide {
+  from { margin-left: -40%; }
+  to { margin-left: 100%; }
+}
 .wumd-settings {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

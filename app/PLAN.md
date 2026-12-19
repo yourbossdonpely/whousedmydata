@@ -91,6 +91,13 @@ app/
   (plus `list_interfaces`, `get_gateway`, `device_rollups`, `block_card`,
   `router_probe_note`, `router_probe`, `capture_status`, `capture_sample`).
 - Events: `devices-changed`, `rates-tick` (live up/down sample).
+- Updater (no custom commands): `check()` from
+  `@tauri-apps/plugin-updater` (null = up to date, else an `Update` with
+  `version`/`currentVersion`/`body`), `update.downloadAndInstall(cb)`
+  streaming `Started`/`Progress`/`Finished` events, then `relaunch()`
+  from `@tauri-apps/plugin-process`. Manifest endpoint + minisign pubkey
+  live in `tauri.conf.json` `plugins.updater`; `updater:default` /
+  `process:default` capabilities gate the frontend calls.
 
 ## Conventions
 

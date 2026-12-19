@@ -8,6 +8,15 @@ import AlertsPanel from "./components/AlertsPanel";
 import type { AlertItem } from "./components/AlertsPanel";
 import SettingsPanel from "./components/SettingsPanel";
 import type { AppSettings as PanelSettings } from "./components/SettingsPanel";
+import UpdatePanel from "./components/UpdatePanel";
+import {
+  INITIAL_UPDATE_STATE,
+  MOCK_UPDATE_MESSAGE,
+  checkForUpdates,
+  downloadAndInstall,
+  relaunchApp,
+  type UpdateState,
+} from "./lib/updater";
 import type { HistoryPoint as GraphHistoryPoint } from "./components/UsageGraphs";
 import type { PeriodTotals } from "./components/TotalsCards";
 import { useDevices } from "./hooks/useDevices";
@@ -199,6 +208,9 @@ function App() {
   const alertsLoaded = useRef(false);
   const backendSettings = useRef<BackendSettings | null>(null);
 
+  // In-app updates (Tauri shell only; mock mode shows the inert card).
+  const [updateState, setUpdateState] = useState<UpdateState>(INITIAL_UPDATE_STATE);
+
   // Merge each rates-tick into the rows (live arrows + network total).
   useEffect(() => {
     if (live) applyRates(ticks);
@@ -325,6 +337,41 @@ function App() {
       cancelled = true;
     };
   }, [live]);
+
+  // Updates: one silent auto-check shortly after live boot, never in mock
+  // mode. The idle-guard keeps it from clobbering a user-initiated check.
+  useEffect(() => {
+    if (!live) return;
+    const id = window.setTimeout(() => {
+      void checkForUpdates().then((s) => setUpdateState((prev) => (prev.phase === "idle" ? s : prev)));
+    }, 2500);
+    return () => window.clearTimeout(id);
+  }, [live]);
+
+  const handleCheckUpdates = () => {
+    if (!live) {
+      setUpdateState({ ...INITIAL_UPDATE_STATE, phase: "mock", message: MOCK_UPDATE_MESSAGE });
+      return;
+    }
+    setUpdateState((prev) => ({ ...prev, phase: "checking", message: "Checking for updates…" }));
+    void checkForUpdates().then(setUpdateState);
+  };
+
+  const handleInstallUpdate = () => {
+    if (!live) return;
+    void downloadAndInstall(setUpdateState).then(setUpdateState);
+  };
+
+  const handleRestartApp = () => {
+    if (!live) return;
+    void relaunchApp().catch((e: unknown) =>
+      setUpdateState((prev) => ({
+        ...prev,
+        phase: "error",
+        message: `Restart failed: ${e instanceof Error ? e.message : String(e)}`,
+      })),
+    );
+  };
 
   const handleDismissAlert = (id: string) => {
     dismissedAlerts.current.add(id);
@@ -610,13 +657,22 @@ function App() {
           <AlertsPanel alerts={alerts} onDismiss={handleDismissAlert} onClear={handleClearAlerts} />
         )}
         {tab === "settings" && (
-          <SettingsPanel
-            settings={uiSettings}
-            onChange={handleSettingsChange}
-            onExport={handleExport}
-            exporting={exporting}
-            exportNote={exportNote}
-          />
+          <>
+            <SettingsPanel
+              settings={uiSettings}
+              onChange={handleSettingsChange}
+              onExport={handleExport}
+              exporting={exporting}
+              exportNote={exportNote}
+            />
+            <UpdatePanel
+              state={updateState}
+              live={live}
+              onCheck={handleCheckUpdates}
+              onInstall={handleInstallUpdate}
+              onRestart={handleRestartApp}
+            />
+          </>
         )}
       </main>
 
