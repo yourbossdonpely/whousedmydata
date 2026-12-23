@@ -94,6 +94,28 @@ Seeded fixtures for tests and renders live in `app/tests/fixtures/`
 Mock rows (`mockStarlink.ts`) mirror the fixture identities but never count
 as evidence.
 
+## Updates (in-place upgrades)
+
+- The app auto-checks for updates shortly after a live boot; Settings →
+  Updates offers Check for updates, download progress, install, and
+  Restart now. Everything outside the Tauri shell shows the mock-safe
+  idle state instead.
+- Updates are minisign-signed; the app reads
+  `releases/latest/download/latest.json`. Windows installs passively.
+- Installs before v0.2.0 predate the updater — install v0.2.0+ once
+  manually and self-updates apply from then on.
+
+## Releases
+
+- Tag `vX.Y.Z` (same version in `app/package.json`,
+  `app/src-tauri/Cargo.toml`, `tauri.conf.json`) to release: CI builds
+  **Windows first**, then macOS + Linux, and attaches signed installers
+  plus `.sig` files and `latest.json` to the GitHub release.
+- Per-OS artifacts: Windows `.exe` + `.msi`; macOS `.dmg` +
+  `.app.tar.gz` (Apple silicon); Linux `.AppImage` + `.deb` + `.rpm`.
+- Signing uses the `TAURI_SIGNING_PRIVATE_KEY` repo secret; the public
+  key lives in `tauri.conf.json`. Forks need their own keypair.
+
 ## Honest limits (measured vs estimated)
 
 - A device row is **measured** only when the backend holds real per-device
@@ -145,6 +167,8 @@ samples at last check).
 ## Layout
 
 - `app/` — application source (see [app/PLAN.md](app/PLAN.md))
+- `docs/ARCHITECTURE.md` — full technical knowledge: every module, the Tauri bridge, storage, updater, CI
+- `docs/screenshots/` — verified UI captures used above
 - `RULEBOOK.md` — working rules, incl. the complex-task subagent gate
 - `TRADEMARK.md` — trademark policy (name/logo owned by Don Pely; forks rebrand)
 - `LICENSE` — GPL-3.0-or-later
