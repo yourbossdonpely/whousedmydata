@@ -4,7 +4,7 @@
   <p><strong>See every device on your Starlink LAN, live — and know exactly who used your data.</strong></p>
   <p>
     <a href="https://github.com/yourbossdonpely/whousedmydata/releases"><img src="https://img.shields.io/github/v/tag/yourbossdonpely/whousedmydata?label=version&sort=semver" alt="Latest release"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License: GPL-3.0-or-later"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License: Apache-2.0"></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Windows, macOS, Linux">
     <img src="https://img.shields.io/badge/Tauri-2-FFC131?logo=tauri&logoColor=white" alt="Tauri 2">
     <img src="https://img.shields.io/badge/Rust-edition%202024-orange?logo=rust" alt="Rust backend">
@@ -171,7 +171,8 @@ samples at last check).
 - `docs/screenshots/` — verified UI captures used above
 - `RULEBOOK.md` — working rules, incl. the complex-task subagent gate
 - `TRADEMARK.md` — trademark policy (name/logo owned by Don Pely; forks rebrand)
-- `LICENSE` — GPL-3.0-or-later
+- `LICENSE` — Apache-2.0 (copyright Don Pely; attribution required)
+- `NOTICE` — attribution notice redistributors must preserve
 
 ## Tech stack
 
@@ -181,5 +182,7 @@ React + TypeScript frontend (device table, rates, graphs). Details in
 
 ## License
 
-Code is GPL-3.0-or-later. See [LICENSE](LICENSE). The WhoUsedMyData name and
-logo are trademarks of Don Pely — see [TRADEMARK.md](TRADEMARK.md).
+Code is Apache-2.0: anyone may copy, modify, and redistribute it, but
+must keep the copyright and license notices, so Don Pely's name stays in
+every copy. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The WhoUsedMyData
+name and logo are trademarks of Don Pely — see [TRADEMARK.md](TRADEMARK.md).
