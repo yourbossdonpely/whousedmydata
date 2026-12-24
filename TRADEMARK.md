@@ -2,11 +2,12 @@
 
 The **WhoUsedMyData** name, logo, and related brand assets are trademarks of
 **Don Pely**. The code in this repository is free software under
-GPL-3.0-or-later (see [LICENSE](LICENSE)); the trademarks are not.
+Apache-2.0 (see [LICENSE](LICENSE)); the trademarks are not.
 
 ## What this means
 
-- You may use, study, modify, and redistribute the code under the GPL.
+- You may use, study, modify, and redistribute the code under Apache-2.0,
+  keeping the copyright and NOTICE attributions (Don Pely's name stays).
 - You may **not** use the WhoUsedMyData name or logo in a way that suggests
   your project is the official WhoUsedMyData or is endorsed by Don Pely.
 
