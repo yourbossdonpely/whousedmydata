@@ -126,5 +126,5 @@ Signing key: minisign pair; public key in `tauri.conf.json`
 `RULEBOOK.md` holds the standing gates: complex-task subagent gate,
 safety rules, quality bar, always-commit gate, commit-grouping gate,
 and the release gate (major changes ship every OS, updater artifacts
-mandatory). `TRADEMARK.md` reserves the name/logo (Apache-2.0 code, owned brand).
+mandatory). `TRADEMARK.md` reserves the name/logo (PolyForm Noncommercial code, owned brand; no sale without a commercial license).
 Session run ledgers (`.100x/`) stay local by design and are not committed.

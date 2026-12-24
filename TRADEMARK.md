@@ -1,13 +1,17 @@
 # Trademark policy — WhoUsedMyData
 
 The **WhoUsedMyData** name, logo, and related brand assets are trademarks of
-**Don Pely**. The code in this repository is free software under
-Apache-2.0 (see [LICENSE](LICENSE)); the trademarks are not.
+**Don Pely**. The code in this repository is source-available under the
+PolyForm Noncommercial License 1.0.0 (see [LICENSE](LICENSE)); the
+trademarks are not covered by that license.
 
 ## What this means
 
-- You may use, study, modify, and redistribute the code under Apache-2.0,
-  keeping the copyright and NOTICE attributions (Don Pely's name stays).
+- You may use, study, modify, and redistribute the code for noncommercial
+  purposes, keeping the copyright and NOTICE attributions (Don Pely's
+  name stays). Commercial use — including selling this software —
+  requires a separate written license: contact Don Pely via
+  [whousedmydata](https://github.com/yourbossdonpely/whousedmydata).
 - You may **not** use the WhoUsedMyData name or logo in a way that suggests
   your project is the official WhoUsedMyData or is endorsed by Don Pely.
 
